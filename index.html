@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Encurtador de URLs</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .redirect-page {
+            text-align: center;
+        }
+
+        .redirect-page h1 {
+            font-size: 3em;
+            margin-bottom: 20px;
+        }
+
+        .redirect-page p {
+            font-size: 1.2em;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .redirect-url {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            word-break: break-all;
+            color: #667eea;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .countdown {
+            font-size: 2em;
+            color: #667eea;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2em;
+            text-align: center;
+        }
+
+        .subtitle {
+            color: #666;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 0.95em;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .optional {
+            color: #999;
+            font-weight: normal;
+            font-size: 0.9em;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .result {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .result.show {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .short-url {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .short-url input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            font-size: 1em;
+            background: white;
+        }
+
+        .copy-btn, .test-btn {
+            padding: 12px 20px;
+            width: auto;
+            background: #667eea;
+            font-size: 0.9em;
+        }
+
+        .test-btn {
+            background: #28a745;
+        }
+
+        .links-list {
+            margin-top: 40px;
+        }
+
+        .links-list h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+        }
+
+        .link-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .link-info {
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .link-short {
+            color: #667eea;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .link-actions {
+            display: flex;
+            gap: 5px;
+        }
+
+        .action-btn {
+            padding: 6px 12px;
+            width: auto;
+            font-size: 0.8em;
+            border-radius: 6px;
+        }
+
+        .open-btn {
+            background: #28a745;
+        }
+
+        .copy-link-btn {
+            background: #667eea;
+        }
+
+        .link-original {
+            color: #999;
+            font-size: 0.85em;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .delete-btn {
+            padding: 8px 15px;
+            width: auto;
+            background: #dc3545;
+            font-size: 0.85em;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #999;
+            padding: 30px;
+            font-style: italic;
+        }
+
+        .info-box {
+            background: #e7f3ff;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 5px;
+        }
+
+        .info-box p {
+            color: #555;
+            font-size: 0.9em;
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="mainContainer">
+        <div id="redirectPage" style="display: none;">
+            <div class="redirect-page">
+                <h1>🚀</h1>
+                <p>Redirecionando para:</p>
+                <div class="redirect-url" id="redirectUrl"></div>
+                <div class="countdown" id="countdown">3</div>
+                <p style="font-size: 0.9em; color: #999;">Aguarde ou clique no link acima</p>
+            </div>
+        </div>
+
+        <div id="mainPage">
+            <h1>🔗 Encurtador de URLs</h1>
+            <p class="subtitle">Transforme URLs longas em links curtos e personalizados</p>
+
+            <form id="urlForm">
+                <div class="input-group">
+                    <label for="originalUrl">URL Original</label>
+                    <input type="text" id="originalUrl" placeholder="https://exemplo.com/caminho/muito/longo" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="customSlug">Slug Personalizado <span class="optional">(opcional)</span></label>
+                    <input type="text" id="customSlug" placeholder="meu-link">
+                </div>
+
+                <button type="submit">✨ Encurtar URL</button>
+            </form>
+
+            <div class="result" id="result">
+                <div class="short-url">
+                    <input type="text" id="shortUrlInput" readonly>
+                    <button class="copy-btn" onclick="copyToClipboard()">📋 Copiar</button>
+                    <button class="test-btn" onclick="testLink()">🔗 Testar</button>
+                </div>
+            </div>
+
+            <div class="info-box">
+                <p><strong>💡 Como funciona:</strong></p>
+                <p>• Clique nos links curtos criados para testar o redirecionamento</p>
+                <p>• Use o botão "Testar" para ver a simulação do redirecionamento</p>
+                <p>• Todos os links ficam salvos no seu navegador</p>
+            </div>
+
+            <div class="links-list">
+                <h2>🗂️ Links Salvos</h2>
+                <div id="linksList"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let links = [];
+        let currentTestSlug = null;
+
+        function generateRandomSlug() {
+            return Math.random().toString(36).substring(2, 8);
+        }
+
+        function loadLinks() {
+            const saved = localStorage.getItem('shortLinks');
+            if (saved) {
+                links = JSON.parse(saved);
+            }
+            renderLinks();
+            checkForRedirect();
+        }
+
+        function saveLinks() {
+            localStorage.setItem('shortLinks', JSON.stringify(links));
+        }
+
+        function checkForRedirect() {
+            const hash = window.location.hash.substring(1);
+            if (hash) {
+                const link = links.find(l => l.slug === hash);
+                if (link) {
+                    showRedirectPage(link.original, link.slug);
+                }
+            }
+        }
+
+        function showRedirectPage(url, slug) {
+            document.getElementById('mainPage').style.display = 'none';
+            document.getElementById('redirectPage').style.display = 'block';
+            
+            const redirectUrlEl = document.getElementById('redirectUrl');
+            redirectUrlEl.textContent = url;
+            redirectUrlEl.style.cursor = 'pointer';
+            redirectUrlEl.onclick = () => window.open(url, '_blank');
+            
+            let count = 3;
+            const countdownEl = document.getElementById('countdown');
+            
+            const interval = setInterval(() => {
+                count--;
+                countdownEl.textContent = count;
+                
+                if (count === 0) {
+                    clearInterval(interval);
+                    window.open(url, '_blank');
+                    setTimeout(() => {
+                        window.location.hash = '';
+                        document.getElementById('mainPage').style.display = 'block';
+                        document.getElementById('redirectPage').style.display = 'none';
+                    }, 500);
+                }
+            }, 1000);
+        }
+
+        function renderLinks() {
+            const linksList = document.getElementById('linksList');
+            
+            if (links.length === 0) {
+                linksList.innerHTML = '<div class="empty-state">Nenhum link encurtado ainda. Crie seu primeiro link acima! 👆</div>';
+                return;
+            }
+
+            linksList.innerHTML = links.map((link, index) => `
+                <div class="link-item">
+                    <div class="link-info">
+                        <div class="link-short">#${link.slug}</div>
+                        <div class="link-original">${link.original}</div>
+                    </div>
+                    <div class="link-actions">
+                        <button class="action-btn open-btn" onclick="goToLink('${link.slug}')">🔗 Abrir</button>
+                        <button class="action-btn copy-link-btn" onclick="copyLinkUrl('${link.slug}')">📋 Copiar</button>
+                        <button class="action-btn delete-btn" onclick="deleteLink(${index})">🗑️</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function goToLink(slug) {
+            window.location.hash = slug;
+            checkForRedirect();
+        }
+
+        function testLink() {
+            if (currentTestSlug) {
+                goToLink(currentTestSlug);
+            }
+        }
+
+        function deleteLink(index) {
+            if (confirm('Deseja realmente excluir este link?')) {
+                links.splice(index, 1);
+                saveLinks();
+                renderLinks();
+            }
+        }
+
+        function copyToClipboard() {
+            const input = document.getElementById('shortUrlInput');
+            input.select();
+            document.execCommand('copy');
+            
+            const btn = event.target;
+            const originalText = btn.textContent;
+            btn.textContent = '✓ Copiado!';
+            setTimeout(() => {
+                btn.textContent = originalText;
+            }, 2000);
+        }
+
+        document.getElementById('urlForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const originalUrl = document.getElementById('originalUrl').value;
+            const customSlug = document.getElementById('customSlug').value;
+            
+            try {
+                new URL(originalUrl);
+            } catch (e) {
+                alert('Por favor, insira uma URL válida!');
+                return;
+            }
+
+            let slug = customSlug || generateRandomSlug();
+            slug = slug.replace(/[^a-zA-Z0-9-_]/g, '-').toLowerCase();
+
+            if (links.some(link => link.slug === slug)) {
+                alert('Este slug já está em uso. Escolha outro!');
+                return;
+            }
+
+            const newLink = {
+                original: originalUrl,
+                slug: slug
+            };
+            links.unshift(newLink);
+            saveLinks();
+            renderLinks();
+
+            const shortUrl = `#${slug}`;
+            currentTestSlug = slug;
+            document.getElementById('shortUrlInput').value = window.location.href.split('#')[0] + shortUrl;
+            document.getElementById('result').classList.add('show');
+
+            document.getElementById('urlForm').reset();
+        });
+
+        window.addEventListener('hashchange', checkForRedirect);
+        loadLinks();
+    </script>
+</body>
+</html>
